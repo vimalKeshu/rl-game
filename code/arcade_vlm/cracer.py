@@ -14,15 +14,26 @@ class Cracer:
     #     "collect orange fuel, and preserve lives. Each command holds the controls for about "
     #     "half a second. Reply with exactly one command: " + ", ".join(actions) + "."
     # )
+    # instructions = (
+    #     "Drive the striped red car to the end of this stage. Avoid traffic and road hazards, "
+    #     "collect orange fuel, and preserve lives. Each command holds the controls for about "
+    #     "half a second. Each command replaces all previous controls. To keep accelerating "
+    #     "while steering, choose left accelerate or right accelerate. "
+    #     "Reply with exactly one command: " + ", ".join(actions) + "."
+    # )
     instructions = (
         "Drive the striped red car to the end of this stage. Avoid traffic and road hazards, "
         "collect orange fuel, and preserve lives. Each command holds the controls for about "
         "half a second. Each command replaces all previous controls. To keep accelerating "
         "while steering, choose left accelerate or right accelerate. "
+        "Watch the FUEL bar at the top left. If it reaches zero, the race ends "
+        "even if you have lives left. The small orange can with a dark cap refills "
+        "your tank when your car touches it. When fuel is low and you see a can "
+        "ahead, steer toward it early. Once your car is lined up with the can, "
+        "use accelerate to hold that line and drive through it. "
         "Reply with exactly one command: " + ", ".join(actions) + "."
     )
 
-    
     def __init__(self, seed: int):
         self.sim = CracerEnv(seed=seed)
         # Start once the first traffic is visible. Each group member sees the same opening.
