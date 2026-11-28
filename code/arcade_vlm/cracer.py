@@ -9,12 +9,20 @@ class Cracer:
         "left accelerate", "right accelerate", "left brake", "right brake",
     )
     frames_per_action = 32
+    # instructions = (
+    #     "Drive the striped red car to the end of this stage. Avoid traffic and road hazards, "
+    #     "collect orange fuel, and preserve lives. Each command holds the controls for about "
+    #     "half a second. Reply with exactly one command: " + ", ".join(actions) + "."
+    # )
     instructions = (
         "Drive the striped red car to the end of this stage. Avoid traffic and road hazards, "
         "collect orange fuel, and preserve lives. Each command holds the controls for about "
-        "half a second. Reply with exactly one command: " + ", ".join(actions) + "."
+        "half a second. Each command replaces all previous controls. To keep accelerating "
+        "while steering, choose left accelerate or right accelerate. "
+        "Reply with exactly one command: " + ", ".join(actions) + "."
     )
 
+    
     def __init__(self, seed: int):
         self.sim = CracerEnv(seed=seed)
         # Start once the first traffic is visible. Each group member sees the same opening.
