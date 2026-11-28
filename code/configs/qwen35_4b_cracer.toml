@@ -1,0 +1,25 @@
+model = "Qwen/Qwen3.5-4B"
+num_rollouts = 1
+max_concurrent = 1
+output_dir = "outputs/cracer-eval"
+
+[client]
+type = "eval"
+base_url = "http://127.0.0.1:8000/v1"
+api_key_var = "CRACER_API_KEY"
+
+[sampling]
+temperature = 0.0
+max_tokens = 24
+
+[sampling.chat_template_kwargs]
+enable_thinking = false
+
+[env.taskset]
+id = "arcade-vlm"
+
+[env.agent.harness]
+id = "null"
+
+[env.agent.runtime]
+type = "subprocess"
