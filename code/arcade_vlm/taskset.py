@@ -8,6 +8,8 @@ from .cracer import Cracer
 class ArcadeConfig(vf.TasksetConfig):
     frames_per_command: PositiveInt = 1
     frame_offsets: list[NonPositiveInt] = [-3, -2, -1, 0]
+    seeds: list[int] = list(range(1000, 1020))
+    compare_fuel_prompt: bool = False
 
     @field_validator("frame_offsets")
     @classmethod
@@ -19,6 +21,7 @@ class ArcadeConfig(vf.TasksetConfig):
 
 class RaceData(vf.TaskData):
     seed: int
+    prompt_variant: str = "current"
 
 
 class RaceTask(vf.Task[RaceData]):
@@ -27,8 +30,8 @@ class RaceTask(vf.Task[RaceData]):
 
 class ArcadeTaskset(vf.Taskset[RaceTask, ArcadeConfig]):
     def load(self):
-        for seed in range(1000, 1020):
-            yield RaceTask(
+        for seed in self.config.seeds:
+            current = RaceTask(
                 RaceData(
                     name=f"cracer-stage1-{seed}",
                     seed=seed,
@@ -37,6 +40,13 @@ class ArcadeTaskset(vf.Taskset[RaceTask, ArcadeConfig]):
                 ),
                 self.config.task,
             )
+            yield current
+            if self.config.compare_fuel_prompt:
+                yield current.with_data(
+                    name=f"{current.data.name}-fuel-guidance",
+                    prompt_variant="fuel_guidance",
+                    system_prompt=f"{Cracer.instructions}\n\n{Cracer.fuel_guidance}",
+                )
 
 
 class ArcadeEnv(vf.SingleAgentEnv):
@@ -85,13 +95,14 @@ class ArcadeEnv(vf.SingleAgentEnv):
                     ticks += 1
 
             trace = interaction.trace
-            trace.info.update(seed=task.data.seed, outcome=outcome)
+            trace.info.update(seed=task.data.seed, prompt_variant=task.data.prompt_variant, outcome=outcome)
 
             if trace.has_error:
                 return
 
             trace.record_reward("stage_clear", float(game.stages_cleared > 0))
             trace.record_metric("stages_cleared", float(game.stages_cleared))
+            trace.record_metric("fuel_pickups", float(game.fuel_pickups))
             trace.record_metric("driving_score", game.score())
             trace.record_metric("decisions", float(decisions))
             trace.record_metric("simulation_ticks", float(ticks))

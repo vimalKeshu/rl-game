@@ -1,0 +1,29 @@
+model = "Qwen/Qwen3.5-4B"
+num_rollouts = 1
+max_concurrent = 1
+output_dir = "outputs/cracer-fuel-ab"
+
+[client]
+type = "eval"
+base_url = "http://127.0.0.1:8000/v1"
+api_key_var = "CRACER_API_KEY"
+
+[sampling]
+temperature = 0.0
+max_tokens = 24
+
+[sampling.chat_template_kwargs]
+enable_thinking = false
+
+[env.taskset]
+id = "arcade-vlm"
+seeds = [1000]
+compare_fuel_prompt = true
+frames_per_command = 6
+frame_offsets = [-8, -6, -3, 0]
+
+[env.agent.harness]
+id = "arcade-vlm"
+
+[env.agent.runtime]
+type = "subprocess"

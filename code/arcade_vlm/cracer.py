@@ -8,6 +8,13 @@ class Cracer:
         "coast", "left", "right", "accelerate", "brake",
         "left accelerate", "right accelerate", "left brake", "right brake",
     )
+    fuel_guidance = (
+        "Watch the FUEL bar at the top left. If it reaches zero, the race ends "
+        "even if you have lives left. The small orange can with a dark cap refills "
+        "your tank when your car touches it. When fuel is low and you see a can "
+        "ahead, steer toward it early. Once your car is lined up with the can, "
+        "use accelerate to hold that line and drive through it."
+    )
     instructions = (
         "You are playing Cracer. You control the red car with the white stripe "
         "near the bottom of the screen. The road scrolls toward you. GOAL shows "
@@ -33,6 +40,7 @@ class Cracer:
 
     def __init__(self, seed: int):
         self.sim = CracerEnv(seed=seed)
+        self.fuel_pickups = 0
 
     def frame(self) -> Image.Image:
         pixels = self.sim.render(mode="rgb_array")
@@ -42,7 +50,13 @@ class Cracer:
         command = reply.strip().lower()
         valid = command in self.actions
         action = self.actions.index(command) if valid else 0
+        previous_pickups = tuple(self.sim.pickups)
         self.sim.step(action)
+        # A can can also disappear offscreen. Count only cans removed at the car.
+        self.fuel_pickups += sum(
+            can not in self.sim.pickups and self.sim.intersects_player(can)
+            for can in previous_pickups
+        )
         return valid
 
     @property
