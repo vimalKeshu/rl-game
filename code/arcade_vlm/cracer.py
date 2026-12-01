@@ -21,13 +21,12 @@ class Cracer:
         "potholes and brown speed bumps also reduce fuel and speed.\n\n"
 
         "The car moves forward automatically. Each command replaces the previous "
-        "one and lasts one simulation frame. Left and right steer sideways. "
+        "one and stays active for the stated number of simulation ticks. Left and right steer sideways. "
         "Accelerate increases speed. Brake reduces speed. Coast releases all "
         "controls. Without acceleration or braking, speed tends toward the "
         "displayed LIMIT. A two-word command applies both controls together.\n\n"
 
-        "The images show consecutive frames, oldest to newest. The opening "
-        "frame is repeated until there is enough history. Choose the action "
+        "The images show the listed frame numbers, oldest to newest. Choose the action "
         "for the newest frame. Reply with exactly one command from this list: "
         + ", ".join(actions) + "."
     )
