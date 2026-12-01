@@ -1,10 +1,12 @@
+from collections import deque
+
 import verifiers.v1 as vf
 from verifiers.v1.utils.image import image_data_url
 
 from .cracer import Cracer
 
 
-MAX_DECISIONS = 40
+FRAME_STACK_SIZE = 4
 
 
 class RaceData(vf.TaskData):
@@ -34,20 +36,21 @@ class ArcadeEnv(vf.SingleAgentEnv):
         game = Cracer(seed=task.data.seed)
         decisions = 0
         valid_commands = 0
-        outcome = "decision_limit"
 
         try:
             async with agents.agent.interaction(task) as interaction:
-                for _ in range(MAX_DECISIONS):
+                frames = deque(maxlen=FRAME_STACK_SIZE)
+                while (outcome := game.outcome) is None:
                     screen = vf.ImageUrlContentPart(
-                        image_url=vf.ImageUrlSource(
-                            url=image_data_url(game.frame())
-                        )
+                        image_url=vf.ImageUrlSource(url=image_data_url(game.frame()))
                     )
+                    if not frames:
+                        frames.extend([screen] * (FRAME_STACK_SIZE - 1))
+                    frames.append(screen)
                     message = vf.UserMessage(
                         content=[
-                            screen,
-                            vf.TextContentPart(text="Choose your next command."),
+                            *frames,
+                            vf.TextContentPart(text=f"Choose the action for frame {decisions}."),
                         ]
                     )
                     reply = await interaction.turn([message])
@@ -60,17 +63,14 @@ class ArcadeEnv(vf.SingleAgentEnv):
                     decisions += 1
                     valid_commands += int(valid)
 
-                    if game.outcome is not None:
-                        outcome = game.outcome
-                        break
-
             trace = interaction.trace
             trace.info.update(seed=task.data.seed, outcome=outcome)
 
             if trace.has_error:
                 return
 
-            trace.record_reward("stage_clear", float(outcome == "won"))
+            trace.record_reward("stage_clear", float(game.stages_cleared > 0))
+            trace.record_metric("stages_cleared", float(game.stages_cleared))
             trace.record_metric("driving_score", game.score())
             trace.record_metric("decisions", float(decisions))
             trace.record_metric(

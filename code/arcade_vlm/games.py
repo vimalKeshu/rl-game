@@ -14,7 +14,7 @@ class Game(Protocol):
     def frame(self) -> Image.Image: ...
 
     def step(self, reply: str) -> bool:
-        """Advance one decision, applying a fallback for an invalid reply. Return validity."""
+        """Advance one simulation frame, applying a fallback for an invalid reply. Return validity."""
         ...
 
     @property
@@ -23,7 +23,7 @@ class Game(Protocol):
         ...
 
     def score(self) -> float:
-        """Score the current position in [0, 1], including at the decision limit."""
+        """Score the current position in [0, 1]."""
         ...
 
 

@@ -19,7 +19,7 @@ enable_thinking = false
 id = "arcade-vlm"
 
 [env.agent.harness]
-id = "null"
+id = "arcade-vlm"
 
 [env.agent.runtime]
 type = "subprocess"
